@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f0f13" />
+  <title>Daily Work Analyzer</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="description" content="Track your productivity from wake to sleep" />
+  <meta name="robots" content="noindex" />
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash" class="splash">
+    <div class="splash-inner">
+      <div class="splash-icon">⚡</div>
+      <h1 class="splash-title">DWA</h1>
+      <p class="splash-sub">Daily Work Analyzer</p>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app hidden">
+
+    <!-- ===== PAGE: HOME ===== -->
+    <div id="page-home" class="page active">
+      <div class="page-header">
+        <div>
+          <p class="header-greeting" id="greeting">Good Morning</p>
+          <h2 class="header-date" id="current-date">—</h2>
+        </div>
+        <div class="header-score-badge" id="header-score">
+          <span id="header-score-val">—</span>
+          <small>score</small>
+        </div>
+      </div>
+      <div class="page-scroll">
+
+        <!-- Sleep Card -->
+        <div class="card card-sleep">
+          <div class="card-label">SLEEP TRACKER</div>
+          <div class="sleep-row">
+            <div class="sleep-col">
+              <label>Wake Up</label>
+              <input type="time" id="planned-wake" class="time-input" value="06:00" />
+              <small>Planned</small>
+            </div>
+            <div class="sleep-divider">→</div>
+            <div class="sleep-col">
+              <label>Sleep Time</label>
+              <input type="time" id="planned-sleep" class="time-input" value="22:00" />
+              <small>Planned</small>
+            </div>
+          </div>
+          <div class="sleep-row mt-8">
+            <div class="sleep-col">
+              <input type="time" id="actual-wake" class="time-input time-actual" />
+              <small>Actual</small>
+            </div>
+            <div class="sleep-divider"></div>
+            <div class="sleep-col">
+              <input type="time" id="actual-sleep" class="time-input time-actual" />
+              <small>Actual</small>
+            </div>
+          </div>
+          <div class="consistency-bar-wrap">
+            <div class="consistency-label">
+              <span>Consistency Score</span>
+              <span id="consistency-score">—</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill accent" id="consistency-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="saveSleep()">Save Schedule</button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-val" id="stat-tasks">0/0</div>
+            <div class="stat-label">Tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-val" id="stat-focus">0h</div>
+            <div class="stat-label">Focus</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-val" id="stat-score">—</div>
+            <div class="stat-label">Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">😴</div>
+            <div class="stat-val" id="stat-sleep">—</div>
+            <div class="stat-label">Sleep h</div>
+          </div>
+        </div>
+
+        <!-- Today's Tasks Preview -->
+        <div class="card">
+          <div class="card-header-row">
+            <div class="card-label">TODAY'S TASKS</div>
+            <button class="btn-link" onclick="navigate('tasks')">View All →</button>
+          </div>
+          <div id="home-task-list" class="task-preview-list">
+            <p class="empty-msg">No tasks yet. Add some!</p>
+          </div>
+          <div class="progress-track mt-8">
+            <div class="progress-fill green" id="task-progress-bar" style="width:0%"></div>
+          </div>
+          <small class="progress-label" id="task-progress-label">0% complete</small>
+        </div>
+
+        <!-- Focus Today -->
+        <div class="card card-focus-preview">
+          <div class="card-label">FOCUS TODAY</div>
+          <div class="focus-preview-inner">
+            <div class="focus-big-time" id="home-focus-time">00:00:00</div>
+            <button class="btn btn-accent" onclick="navigate('focus')">Start Session →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== PAGE: TASKS ===== -->
+    <div id="page-tasks" class="page">
+      <div class="page-header">
+        <div>
+          <p class="header-greeting">MANAGE</p>
+          <h2 class="header-date">Tasks</h2>
+        </div>
+        <div class="task-completion-ring" id="task-ring">
+          <svg viewBox="0 0 36 36">
+            <circle class="ring-bg" cx="18" cy="18" r="15.9"/>
+            <circle class="ring-fill" id="ring-fill-circle" cx="18" cy="18" r="15.9"
+              stroke-dasharray="0 100" stroke-dashoffset="25"/>
+          </svg>
+          <span id="ring-pct">0%</span>
+        </div>
+      </div>
+      <div class="page-scroll">
+
+        <!-- Add Task -->
+        <div class="card">
+          <div class="card-label">ADD TASK</div>
+          <div class="add-task-row">
+            <input type="text" id="task-input" class="text-input" placeholder="Task description…" maxlength="100" />
+            <select id="task-priority" class="select-input">
+              <option value="high">🔴 High</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+          <div class="add-task-row mt-8">
+            <input type="number" id="task-est" class="text-input" placeholder="Est. minutes (optional)" min="1" max="480" />
+            <button class="btn btn-accent" onclick="addTask()">Add Task</button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterTasks('all', this)">All</button>
+          <button class="tab-btn" onclick="filterTasks('pending', this)">Pending</button>
+          <button class="tab-btn" onclick="filterTasks('done', this)">Done</button>
+          <button class="tab-btn" onclick="filterTasks('high', this)">🔴 High</button>
+        </div>
+
+        <!-- Task List -->
+        <div id="task-list" class="task-list">
+          <p class="empty-msg">No tasks yet.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== PAGE: FOCUS TIMER ===== -->
+    <div id="page-focus" class="page">
+      <div class="page-header">
+        <div>
+          <p class="header-greeting">DEEP WORK</p>
+          <h2 class="header-date">Focus Timer</h2>
+        </div>
+      </div>
+      <div class="page-scroll">
+
+        <!-- Timer Display -->
+        <div class="card card-timer">
+          <div class="timer-mode-tabs">
+            <button class="tab-btn active" onclick="setTimerMode('free', this)">Free</button>
+            <button class="tab-btn" onclick="setTimerMode('pomodoro', this)">Pomodoro</button>
+            <button class="tab-btn" onclick="setTimerMode('custom', this)">Custom</button>
+          </div>
+
+          <div class="timer-circle-wrap">
+            <svg class="timer-svg" viewBox="0 0 200 200">
+              <circle class="timer-track" cx="100" cy="100" r="90"/>
+              <circle class="timer-arc" id="timer-arc" cx="100" cy="100" r="90"
+                stroke-dasharray="565.48" stroke-dashoffset="0"
+                stroke-linecap="round" transform="rotate(-90 100 100)"/>
+            </svg>
+            <div class="timer-inner">
+              <div class="timer-display" id="timer-display">00:00:00</div>
+              <div class="timer-mode-label" id="timer-mode-label">FREE SESSION</div>
+            </div>
+          </div>
+
+          <div id="custom-duration-wrap" class="hidden mt-8">
+            <label class="field-label">Duration (minutes)</label>
+            <input type="number" id="custom-minutes" class="text-input text-center" value="25" min="1" max="240" />
+          </div>
+
+          <div class="timer-task-row">
+            <label class="field-label">Linked Task (optional)</label>
+            <select id="timer-task-select" class="select-input w-full">
+              <option value="">— None —</option>
+            </select>
+          </div>
+
+          <div class="timer-btns">
+            <button class="btn btn-accent btn-lg" id="timer-start-btn" onclick="timerStart()">▶ Start</button>
+            <button class="btn btn-ghost" id="timer-stop-btn" onclick="timerStop()" disabled>■ Stop</button>
+            <button class="btn btn-ghost" onclick="timerReset()">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Today's Sessions -->
+        <div class="card">
+          <div class="card-header-row">
+            <div class="card-label">TODAY'S SESSIONS</div>
+            <span class="badge" id="total-focus-badge">0h 0m</span>
+          </div>
+          <div id="session-list" class="session-list">
+            <p class="empty-msg">No sessions yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== PAGE: REPORT ===== -->
+    <div id="page-report" class="page">
+      <div class="page-header">
+        <div>
+          <p class="header-greeting">ANALYSIS</p>
+          <h2 class="header-date">Daily Report</h2>
+        </div>
+      </div>
+      <div class="page-scroll">
+
+        <!-- Score Card -->
+        <div class="card card-score">
+          <div class="card-label">DAILY SCORE</div>
+          <div class="score-display">
+            <div class="score-number" id="report-score">—</div>
+            <div class="score-label" id="report-score-label">Not calculated yet</div>
+          </div>
+          <div class="score-breakdown">
+            <div class="score-row">
+              <span>Tasks Completion</span>
+              <span id="sc-tasks">—</span>
+            </div>
+            <div class="score-row">
+              <span>Focus Hours</span>
+              <span id="sc-focus">—</span>
+            </div>
+            <div class="score-row">
+              <span>Sleep Consistency</span>
+              <span id="sc-sleep">—</span>
+            </div>
+            <div class="score-row">
+              <span>Time Wasted Penalty</span>
+              <span id="sc-waste">—</span>
+            </div>
+          </div>
+          <button class="btn btn-accent" onclick="calculateScore()">Calculate Score</button>
+        </div>
+
+        <!-- Time Wasted Input -->
+        <div class="card">
+          <div class="card-label">TIME WASTED TODAY</div>
+          <div class="waste-row">
+            <input type="number" id="waste-hours" class="text-input text-center" placeholder="0" min="0" max="24" value="0" />
+            <span class="waste-sep">h</span>
+            <input type="number" id="waste-minutes" class="text-input text-center" placeholder="0" min="0" max="59" value="0" />
+            <span class="waste-sep">m</span>
+          </div>
+          <small class="field-hint">Honest estimate (social media, idle time, etc.)</small>
+          <button class="btn btn-sm mt-8" onclick="saveWaste()">Save</button>
+        </div>
+
+        <!-- Charts -->
+        <div class="card">
+          <div class="card-label">WEEKLY OVERVIEW</div>
+          <div class="chart-wrap">
+            <canvas id="weekly-chart" width="340" height="160"></canvas>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">📋</div>
+            <div class="metric-val" id="m-tasks">—</div>
+            <div class="metric-label">Tasks Done</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⏱</div>
+            <div class="metric-val" id="m-focus">—</div>
+            <div class="metric-label">Focus Hours</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🗑</div>
+            <div class="metric-val" id="m-waste">—</div>
+            <div class="metric-label">Wasted</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">😴</div>
+            <div class="metric-val" id="m-sleep">—</div>
+            <div class="metric-label">Sleep h</div>
+          </div>
+        </div>
+
+        <!-- Daily Reflection -->
+        <div class="card">
+          <div class="card-label">DAILY REFLECTION</div>
+          <div class="reflection-block">
+            <label class="field-label">✅ What did you complete today?</label>
+            <textarea id="reflection-completed" class="textarea-input" rows="3" placeholder="List your wins…"></textarea>
+          </div>
+          <div class="reflection-block mt-8">
+            <label class="field-label">⚠️ What did you avoid or procrastinate?</label>
+            <textarea id="reflection-avoided" class="textarea-input" rows="3" placeholder="Be honest with yourself…"></textarea>
+          </div>
+          <button class="btn btn-accent mt-8" onclick="saveReflection()">Save Reflection</button>
+          <div id="reflection-saved-msg" class="saved-msg hidden">Saved ✓</div>
+        </div>
+
+        <!-- Past Reflections -->
+        <div class="card">
+          <div class="card-label">PAST REFLECTIONS</div>
+          <div id="past-reflections" class="past-reflections">
+            <p class="empty-msg">No reflections saved yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== PAGE: SETTINGS ===== -->
+    <div id="page-settings" class="page">
+      <div class="page-header">
+        <div>
+          <p class="header-greeting">CONFIGURE</p>
+          <h2 class="header-date">Settings</h2>
+        </div>
+      </div>
+      <div class="page-scroll">
+
+        <div class="card">
+          <div class="card-label">USER PROFILE</div>
+          <label class="field-label">Your Name</label>
+          <input type="text" id="user-name" class="text-input" placeholder="Enter your name" maxlength="30" />
+          <label class="field-label mt-8">Daily Focus Goal (hours)</label>
+          <input type="number" id="focus-goal" class="text-input" value="4" min="1" max="12" />
+          <label class="field-label mt-8">Daily Task Goal</label>
+          <input type="number" id="task-goal" class="text-input" value="5" min="1" max="20" />
+          <button class="btn btn-accent mt-8" onclick="saveSettings()">Save Profile</button>
+        </div>
+
+        <div class="card">
+          <div class="card-label">NOTIFICATIONS</div>
+          <div class="toggle-row">
+            <span>Wake-up Reminder</span>
+            <label class="toggle"><input type="checkbox" id="notif-wake" /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Focus Session Alerts</span>
+            <label class="toggle"><input type="checkbox" id="notif-focus" checked/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Evening Reflection Prompt</span>
+            <label class="toggle"><input type="checkbox" id="notif-reflect" checked/><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">APPEARANCE</div>
+          <div class="toggle-row">
+            <span>Dark Mode</span>
+            <label class="toggle"><input type="checkbox" id="dark-mode" checked/><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span>Reduce Animations</span>
+            <label class="toggle"><input type="checkbox" id="reduce-anim" /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">DATA MANAGEMENT</div>
+          <button class="btn btn-sm" onclick="exportData()">Export Data (JSON)</button>
+          <button class="btn btn-sm btn-danger mt-8" onclick="clearDay()">Clear Today's Data</button>
+          <button class="btn btn-sm btn-danger mt-8" onclick="clearAll()">Factory Reset</button>
+        </div>
+
+        <div class="card card-about">
+          <div class="card-label">ABOUT</div>
+          <p class="about-text">Daily Work Analyzer v1.0.0</p>
+          <p class="about-text">Built with pure HTML, CSS & JS.</p>
+          <p class="about-text muted">All data stored locally on device.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="navigate('home')" id="nav-home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" onclick="navigate('tasks')" id="nav-tasks">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Tasks</span>
+      </button>
+      <button class="nav-btn" onclick="navigate('focus')" id="nav-focus">
+        <span class="nav-icon">⏱</span>
+        <span class="nav-label">Focus</span>
+      </button>
+      <button class="nav-btn" onclick="navigate('report')" id="nav-report">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Report</span>
+      </button>
+      <button class="nav-btn" onclick="navigate('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+
+  </div><!-- /app -->
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-overlay hidden" onclick="closeEditModal(event)">
+    <div class="modal-box">
+      <h3 class="modal-title">Edit Task</h3>
+      <input type="hidden" id="edit-task-id" />
+      <input type="text" id="edit-task-text" class="text-input" placeholder="Task description" />
+      <select id="edit-task-priority" class="select-input mt-8">
+        <option value="high">🔴 High</option>
+        <option value="medium">🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <input type="number" id="edit-task-est" class="text-input mt-8" placeholder="Est. minutes" min="1" max="480" />
+      <div class="modal-btns">
+        <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-accent" onclick="saveEditTask()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/sleep.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

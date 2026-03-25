@@ -1,0 +1,151 @@
+/* ============================================
+   DAILY WORK ANALYZER — ANIMATIONS CSS
+   ============================================ */
+
+/* Page fade-in-up */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Page transition */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Splash bar loader */
+@keyframes load-bar {
+  0%   { width: 0%; }
+  60%  { width: 75%; }
+  100% { width: 100%; }
+}
+
+/* Splash icon pulse */
+@keyframes pulse-icon {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.1); }
+}
+
+/* Toast pop */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Modal slide up */
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+/* Score reveal */
+@keyframes score-reveal {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Timer pulse */
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+/* Nav button press */
+.nav-btn:active .nav-icon {
+  transform: scale(0.88) !important;
+}
+
+/* Card hover lift */
+.card {
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+/* Stagger animation for cards */
+.page-scroll .card:nth-child(1) { animation-delay: 0s; }
+.page-scroll .card:nth-child(2) { animation-delay: 0.05s; }
+.page-scroll .card:nth-child(3) { animation-delay: 0.1s; }
+.page-scroll .card:nth-child(4) { animation-delay: 0.15s; }
+.page-scroll .card:nth-child(5) { animation-delay: 0.2s; }
+
+/* Timer running glow pulse */
+.timer-running-pulse {
+  animation: timer-pulse 2s ease infinite;
+}
+
+/* Score card animation */
+.score-animate .score-number {
+  animation: score-reveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Task added pop */
+@keyframes item-pop {
+  0%   { transform: scale(0.92); opacity: 0; }
+  70%  { transform: scale(1.02); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.item-pop { animation: item-pop 0.25s ease both; }
+
+/* Delete fade */
+@keyframes item-delete {
+  to { opacity: 0; transform: translateX(20px) scale(0.95); max-height: 0; padding: 0; margin: 0; overflow: hidden; }
+}
+.item-delete { animation: item-delete 0.22s ease forwards; }
+
+/* Progress bar fill animation */
+@keyframes fill-bar {
+  from { width: 0%; }
+}
+.progress-fill { animation: fill-bar 0.8s ease; }
+
+/* Bottom nav active indicator */
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 99px;
+  animation: fade-in-up 0.2s ease;
+}
+.nav-btn { position: relative; }
+
+/* Ripple on button press */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255,255,255,0.1);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.btn:active::after { opacity: 1; }
+.btn { position: relative; overflow: hidden; }
+
+/* Spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+/* Page transition class */
+.page.page-transition {
+  animation: page-enter 0.25s ease both;
+}
+
+/* Reduce-motion override */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
